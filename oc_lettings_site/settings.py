@@ -1,7 +1,10 @@
 import os
+import logging
+import sys
 import sentry_sdk
 from dotenv import load_dotenv
 from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.logging import LoggingIntegration
 from pathlib import Path
 
 
@@ -22,9 +25,9 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', default='default_local_secret_key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG_VALUE', 'False').lower() in ('true', 'I')
+DEBUG = os.environ.get('DEBUG_VALUE', 'False').lower() in ('true', '1')
 
-# Coma-separated list, e.g. "localhost.127.0.0.1,oc-lettings.onrender.coml"
+# Comma-separated list, e.g. "localhost,127.0.0.1,oc-lettings.onrender.com"
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 
@@ -138,10 +141,10 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / "static", ]
 
 # Settings for Sentry
-try:
-    DSN_SENTRY = os.environ['DSN_SENTRY']
-except KeyError:
-    DSN_SENTRY = ''
+# Events are sent only when DSN_SENTRY is set. The test suite (pytest) never sends
+# anything, even when the .env file holds the real DSN.
+TESTING = 'pytest' in sys.modules
+DSN_SENTRY = '' if TESTING else os.environ.get('DSN_SENTRY', '')
 
 sentry_sdk.init(
     dsn=DSN_SENTRY,
@@ -151,7 +154,10 @@ sentry_sdk.init(
             middleware_spans=True,
             signals_spans=False,
             cache_spans=False,
-        )
+        ),
+        # INFO and WARNING logs become breadcrumbs (the context shown with the next error),
+        # ERROR and CRITICAL logs become Sentry events.
+        LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
     ],
 
     # Set traces_sample_rate to 1.0 to capture 100%
@@ -190,24 +196,26 @@ LOGGING = {
             'backupCount': 7,    # Keep logs for 7 days
             'formatter': 'verbose'
         },
-        'sentry': {
-            'level': 'ERROR',
-            'class': 'sentry_sdk.integrations.logging.EventHandler',
-            'formatter': 'verbose',
-        },
     },
     'loggers': {
         "root": {
             "handlers": ["console"],
             "level": "WARNING",
         },
+        'oc_lettings_site': {
+            'handlers': ['file', 'console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
         'lettings': {
-            'handlers': ['file', 'console', 'sentry'],
-            'level': 'DEBUG',
+            'handlers': ['file', 'console'],
+            'level': 'INFO',
+            'propagate': False,
         },
         'profiles': {
-            'handlers': ['file', 'console', 'sentry'],
+            'handlers': ['file', 'console'],
             'level': 'INFO',
-        }
+            'propagate': False,
+        },
     },
 }

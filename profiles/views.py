@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from django.shortcuts import get_object_or_404
+from django.http import Http404
 from .models import Profile
 
 import logging
@@ -25,11 +25,6 @@ def index(request):
     Returns:
         HttpResponse: The HTTP response object containing the rendered template.
     """
-    logger.debug("profiles-DEBUG")
-    logger.info("profiles-INFO")
-    logger.warning("profiles-WARNING")
-    logger.error("profiles-ERROR")
-    logger.critical("profiles-CRITICAL")
 
     profiles_list = Profile.objects.all()
     context = {'profiles_list': profiles_list}
@@ -56,6 +51,14 @@ def profile(request, username):
     Returns:
         HttpResponse: The HTTP response object containing the rendered template.
     """
-    profile = get_object_or_404(Profile, user__username=username)
+
+    try:
+        profile = Profile.objects.get(user__username=username)
+    except Profile.DoesNotExist:
+        logger.warning("Profile '%s' requested but not found", username)
+        raise Http404("Profile not found")
+
+    logger.info("Profile '%s' displayed", username)
+
     context = {'profile': profile}
     return render(request, 'profiles/profile.html', context)
