@@ -1,6 +1,5 @@
 import os
 import sentry_sdk
-import environ
 from dotenv import load_dotenv
 from sentry_sdk.integrations.django import DjangoIntegration
 from pathlib import Path
@@ -14,7 +13,7 @@ if not os.path.exists(LOG_DIR):
     os.makedirs(LOG_DIR)
 
 # take environment variables from .env
-load_dotenv()
+load_dotenv(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
@@ -23,15 +22,10 @@ load_dotenv()
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', default='default_local_secret_key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG_VALUE', default=False)
+DEBUG = os.environ.get('DEBUG_VALUE', 'False').lower() in ('true', 'I')
 
-SECURE_CONTENT_TYPE_NOSNIFF = False
-SECURE_BROWSER_XSS_FILTER = False
-SESSION_COOKIE_SECURE = False
-CSRF_COOKIE_SECURE = False
-SECURE_SSL_REDIRECT = False
-
-ALLOWED_HOSTS = ['*']
+# Coma-separated list, e.g. "localhost.127.0.0.1,oc-lettings.onrender.coml"
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 
 # Application definition
@@ -55,6 +49,7 @@ INSTALLED_APPS = LETTING_APPS + DJANGO_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -87,23 +82,14 @@ WSGI_APPLICATION = 'oc_lettings_site.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
 
-env = environ.Env()
-environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
-
-DATABASE_NAME = os.environ.get('DJANGO_DATABASE_NAME', 'default_db_name')
+DATABASE_NAME = os.environ.get('DJANGO_DATABASE_NAME', 'oc-lettings-site')
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, os.environ.get('DJANGO_DATABASE_NAME') + '.sqlite3'),
+        'NAME': os.path.join(BASE_DIR, DATABASE_NAME + '.sqlite3'),
     }
 }
-
-# DOCKER_USERNAME = os.environ.get('DOCKER_USERNAME')
-# DOCKER_PASSWORD = os.environ.get('DOCKER_PASSWORD')
-# EC2_HOST = os.environ.get('EC2_HOST')
-# EC2_USERNAME = os.environ.get('EC2_USERNAME')
-# EC2_SECRET_KEY = os.environ.get('EC2_SECRET_KEY')
 
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
@@ -141,12 +127,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 # Static file serving.
-STORAGES = {
-    # ...
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
-    },
-}
+# WhiteNoise serves the collected static files (python manage.py collectstatic)
+# when DEBUG is False. Django 3.0 reads STATICFILES_STORAGE (STORAGES needs 4.2+).
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
@@ -228,5 +211,3 @@ LOGGING = {
         }
     },
 }
-
-DEBUG_PROPAGATE_EXCEPTIONS = True
