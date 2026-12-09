@@ -22,7 +22,7 @@ class LettingViewsTestCase(TestCase):
 
     def test_letting_view(self):
         letting = Letting.objects.create(title="My letting", address=self.address)
-        path = reverse('lettings:letting', args=[1])
+        path = reverse('lettings:letting', args=[letting.id])
         response = self.client.get(path)
         excepted_content = "<h1 class=\"page-header-ui-title mb-3 display-6\">"
         excepted_content += letting.title + "</h1>"
@@ -31,7 +31,6 @@ class LettingViewsTestCase(TestCase):
 
     def test_letting_404_view(self):
         path = reverse('lettings:letting', args=[0])
-        print(path)
         response = self.client.get(path)
         excepted_content = "Error 404 - Page not found"
         self.assertContains(response, excepted_content, status_code=404)
