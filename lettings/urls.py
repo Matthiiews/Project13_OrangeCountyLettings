@@ -1,3 +1,7 @@
+"""
+URL configuration of the lettings application (namespace ``lettings``).
+"""
+
 from django.urls import path
 from . import views
 

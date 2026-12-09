@@ -1,3 +1,10 @@
+"""
+Root URL configuration of the project.
+
+Includes the lettings and profiles applications, the admin site and the Sentry test page,
+and declares the custom 404 and 500 error handlers.
+"""
+
 from django.contrib import admin
 from django.urls import path, include
 

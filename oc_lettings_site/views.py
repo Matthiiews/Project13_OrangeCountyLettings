@@ -1,3 +1,7 @@
+"""
+Views of the main application: home page, custom error pages and Sentry test page.
+"""
+
 from django.shortcuts import render
 
 import logging

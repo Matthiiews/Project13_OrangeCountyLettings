@@ -1,3 +1,10 @@
+"""
+Django settings of the oc_lettings_site project.
+
+Values that depend on the environment (secret key, DEBUG, allowed hosts, database name,
+Sentry DSN) are read from environment variables, loaded from the .env file in development.
+"""
+
 import os
 import logging
 import sys

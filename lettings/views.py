@@ -1,3 +1,7 @@
+"""
+Views of the lettings application: lettings list and letting details.
+"""
+
 from django.shortcuts import render
 from django.http import Http404
 from .models import Letting

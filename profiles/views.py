@@ -1,3 +1,7 @@
+"""
+Views of the profiles application: profiles list and profile details.
+"""
+
 from django.shortcuts import render
 from django.http import Http404
 from .models import Profile

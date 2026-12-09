@@ -1,3 +1,7 @@
+"""
+URL configuration of the profiles application (namespace ``profiles``).
+"""
+
 from django.urls import path
 from . import views
 

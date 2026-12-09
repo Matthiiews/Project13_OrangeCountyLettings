@@ -1,3 +1,7 @@
+"""
+Models of the lettings application: Address and Letting.
+"""
+
 from django.db import models
 from django.core.validators import MaxValueValidator, MinLengthValidator
 
@@ -33,6 +37,9 @@ class Address(models.Model):
     country_iso_code = models.CharField(max_length=3, validators=[MinLengthValidator(3)])
 
     class Meta:
+        """
+        Model options: plural name displayed in the admin site ("Addresses").
+        """
         verbose_name_plural = "Addresses"
 
     def __str__(self):
