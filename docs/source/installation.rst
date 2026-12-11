@@ -1,45 +1,80 @@
-============
 Installation
 ============
 
-Ces étapes décrivent comment installer votre environnement de développement.
+Ces étapes installent le projet sur votre poste, pour le développement.
 
-Cloner le dépôt GitHub
-----------------------
+Prérequis
+---------
+
+- Git
+- Python 3.11
+- Un compte Sentry (facultatif, pour recevoir les erreurs)
+
+Cloner le dépôt
+---------------
 
 .. code-block:: shell
 
-   git clone https://github.com/Matthiiews/Project13_OrangeCountyLettings.git .
+   git clone https://github.com/Matthiiews/Project13_OrangeCountyLettings.git
+   cd Project13_OrangeCountyLettings
 
-Créer l'environnement virtuel
------------------------------
+Créer et activer l'environnement virtuel
+----------------------------------------
 
-Un environnement virtuel est un répertoire qui contient une installation isolée de Python ainsi qu'un ensemble de paquets spécifiques à ce projet. Cela permet de :
+.. code-block:: shell
 
-  - Isoler les dépendances du projet des autres projets.
-  - Faciliter la gestion des versions des paquets.
-  - Éviter les conflits de versions entre les projets.
+   python -m venv .venv
 
- - mkdir.venv
- - renommer le fichier .env.example en .env
- - ou python -m venv .venv
- - modifier les valeurs des variables pour les adapter à votre configuration (voir « Lier le projet à Sentry » pour la configuration de Sentry)
- - activer l'environnement sous windows : ./.venv/Scripts/activate
- - activer l'environnement sous Linux / mac os : source .venv/bin/activate
-    
-Lier le projet à Sentry
------------------------
+Activez-le :
 
-Sentry est une plateforme qui signale automatiquement les erreurs et les exceptions du projet. Elle permet également de surveiller les performances.
+- sous Windows (PowerShell) : ``.venv\Scripts\Activate.ps1``
+- sous Windows (Git Bash) : ``source .venv/Scripts/activate``
+- sous macOS et Linux : ``source .venv/bin/activate``
 
-  - Créer un compte Sentry
-  - Créer un projet avec la plateforme
-  - Récupérez la clé DSN et intégrez-la dans votre fichier ''.env''
-  - Connectez-vous à votre compte Sentry pour afficher les journaux récupérés par Sentry
-  
-Lancer le site
---------------
+Installer les dépendances
+-------------------------
 
- - python manage.py runserver
- - allez à http://localhost:8000 avec votre navigateur
- - confirmer que le site fonctionne et qu'il est possible de naviguer à travers les différentes pages
+.. code-block:: shell
+
+   pip install -r requirements.txt
+
+Configurer les variables d'environnement
+----------------------------------------
+
+Copiez le fichier ``.env.example`` en ``.env``, puis adaptez les valeurs :
+
+.. code-block:: shell
+
+   cp .env.example .env
+
+.. list-table::
+   :header-rows: 1
+
+   * - Variable
+     - Rôle
+     - Valeur en développement
+   * - ``DJANGO_SECRET_KEY``
+     - Clé secrète de Django
+     - une chaîne aléatoire
+   * - ``DEBUG_VALUE``
+     - Active le mode debug (``True`` ou ``False``)
+     - ``True``
+   * - ``ALLOWED_HOSTS``
+     - Noms d'hôte acceptés, séparés par des virgules
+     - ``localhost,127.0.0.1``
+   * - ``DJANGO_DATABASE_NAME``
+     - Nom du fichier SQLite, sans l'extension
+     - ``oc-lettings-site``
+   * - ``DSN_SENTRY``
+     - Adresse du projet Sentry (vide : Sentry désactivé)
+     - votre DSN, ou vide
+
+Le fichier ``.env`` contient des secrets : il est ignoré par Git et ne doit
+jamais être commité.
+
+Configurer Sentry
+-----------------
+
+1. Créez un compte sur https://sentry.io, puis un projet de type Django.
+2. Copiez la clé DSN du projet (**Settings → Projects → Client Keys (DSN)**).
+3. Collez-la dans la variable ``DSN_SENTRY`` du fichier ``.env``.
