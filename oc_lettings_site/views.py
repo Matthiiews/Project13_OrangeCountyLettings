@@ -1,3 +1,7 @@
+"""
+Views of the main application: home page, custom error pages and Sentry test page.
+"""
+
 from django.shortcuts import render
 
 import logging
@@ -23,12 +27,6 @@ def index(request):
     :return: Rendered homepage template.
     :rtype: HttpResponse
     """
-    logger.debug("main-DEBUG")
-    logger.info("main-INFO")
-    logger.warning("main-WARNING")
-    logger.error("main-ERROR")
-    logger.critical("main-CRITICAL")
-
     return render(request, 'index.html')
 
 
@@ -68,6 +66,21 @@ def server_error(request, exception=None):
         HttpResponse: The HttpResponse object with a rendered 500 error page and a status code
         of 500.
     """
+    logger.error("Internal server error on %s", request.path, exc_info=True)
     response = render(request, "500.html", {})
     response.status_code = 500
     return response
+
+
+def trigger_error(request):
+    """
+    Raise a ZeroDivisionError on purpose to test error monitoring.
+
+    Visiting this page checks that an unexpected error is reported to Sentry
+    and that the custom 500 page is displayed when DEBUG is False.
+
+    :param HttpRequest request: The HTTP request object.
+    :raises ZeroDivisionError: Always.
+    """
+    logger.info("Sentry test error triggered on purpose")
+    return 1 / 0

@@ -1,21 +1,15 @@
-# Python
-app/__pycache__/
-app/*/__pycache__/
-app/*/*/__pycache__/
-app/*/*/*/__pycache__/
-venv/
-
-# local
-core/staticfiles
-settings-local.py
-
-htmlcov/
-.coverage
-.coverage.*
-
-# Git
+# Ne jamais copier les secrets ni les fichiers locaux dans l'image (elle est publique sur Docker Hub)
+.env
 .git
-.gitignore
-
-# Docker
-.docker
+.github
+.venv
+venv
+.vscode
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.coverage
+htmlcov
+logs
+staticfiles
+docs

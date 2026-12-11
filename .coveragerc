@@ -1,11 +1,16 @@
 [run]
 source = .
 omit =
-    tests/*
     */tests/*
+    */migrations/*
+    manage.py
+    oc_lettings_site/asgi.py
+    oc_lettings_site/wsgi.py
+    docs/*
 
 [report]
-exclude_liens = 
+exclude_lines = 
     pragma: no cover
     if __name__ == .__main__.:
-    if settings.DEBUG
+show_missing = True
+fail_under = 80

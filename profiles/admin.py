@@ -1,3 +1,5 @@
+"""Register the Profile model in the Django admin site."""
+
 from django.contrib import admin
 
 

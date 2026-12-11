@@ -1,8 +1,17 @@
+"""
+Django settings of the oc_lettings_site project.
+
+Values that depend on the environment (secret key, DEBUG, allowed hosts, database name,
+Sentry DSN) are read from environment variables, loaded from the .env file in development.
+"""
+
 import os
+import logging
+import sys
 import sentry_sdk
-import environ
 from dotenv import load_dotenv
 from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.logging import LoggingIntegration
 from pathlib import Path
 
 
@@ -14,7 +23,7 @@ if not os.path.exists(LOG_DIR):
     os.makedirs(LOG_DIR)
 
 # take environment variables from .env
-load_dotenv()
+load_dotenv(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
@@ -23,15 +32,10 @@ load_dotenv()
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', default='default_local_secret_key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG_VALUE', default=False)
+DEBUG = os.environ.get('DEBUG_VALUE', 'False').lower() in ('true', '1')
 
-SECURE_CONTENT_TYPE_NOSNIFF = False
-SECURE_BROWSER_XSS_FILTER = False
-SESSION_COOKIE_SECURE = False
-CSRF_COOKIE_SECURE = False
-SECURE_SSL_REDIRECT = False
-
-ALLOWED_HOSTS = ['*']
+# Comma-separated list, e.g. "localhost,127.0.0.1,oc-lettings.onrender.com"
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 
 # Application definition
@@ -55,6 +59,7 @@ INSTALLED_APPS = LETTING_APPS + DJANGO_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -87,23 +92,14 @@ WSGI_APPLICATION = 'oc_lettings_site.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
 
-env = environ.Env()
-environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
-
-DATABASE_NAME = os.environ.get('DJANGO_DATABASE_NAME', 'default_db_name')
+DATABASE_NAME = os.environ.get('DJANGO_DATABASE_NAME', 'oc-lettings-site')
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, os.environ.get('DJANGO_DATABASE_NAME') + '.sqlite3'),
+        'NAME': os.path.join(BASE_DIR, DATABASE_NAME + '.sqlite3'),
     }
 }
-
-# DOCKER_USERNAME = os.environ.get('DOCKER_USERNAME')
-# DOCKER_PASSWORD = os.environ.get('DOCKER_PASSWORD')
-# EC2_HOST = os.environ.get('EC2_HOST')
-# EC2_USERNAME = os.environ.get('EC2_USERNAME')
-# EC2_SECRET_KEY = os.environ.get('EC2_SECRET_KEY')
 
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
@@ -141,12 +137,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 # Static file serving.
-STORAGES = {
-    # ...
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
-    },
-}
+# WhiteNoise serves the collected static files (python manage.py collectstatic)
+# when DEBUG is False. Django 3.0 reads STATICFILES_STORAGE (STORAGES needs 4.2+).
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
@@ -155,10 +148,10 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / "static", ]
 
 # Settings for Sentry
-try:
-    DSN_SENTRY = os.environ['DSN_SENTRY']
-except KeyError:
-    DSN_SENTRY = ''
+# Events are sent only when DSN_SENTRY is set. The test suite (pytest) never sends
+# anything, even when the .env file holds the real DSN.
+TESTING = 'pytest' in sys.modules
+DSN_SENTRY = '' if TESTING else os.environ.get('DSN_SENTRY', '')
 
 sentry_sdk.init(
     dsn=DSN_SENTRY,
@@ -168,7 +161,10 @@ sentry_sdk.init(
             middleware_spans=True,
             signals_spans=False,
             cache_spans=False,
-        )
+        ),
+        # INFO and WARNING logs become breadcrumbs (the context shown with the next error),
+        # ERROR and CRITICAL logs become Sentry events.
+        LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
     ],
 
     # Set traces_sample_rate to 1.0 to capture 100%
@@ -207,26 +203,26 @@ LOGGING = {
             'backupCount': 7,    # Keep logs for 7 days
             'formatter': 'verbose'
         },
-        'sentry': {
-            'level': 'ERROR',
-            'class': 'sentry_sdk.integrations.logging.EventHandler',
-            'formatter': 'verbose',
-        },
     },
     'loggers': {
         "root": {
             "handlers": ["console"],
             "level": "WARNING",
         },
+        'oc_lettings_site': {
+            'handlers': ['file', 'console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
         'lettings': {
-            'handlers': ['file', 'console', 'sentry'],
-            'level': 'DEBUG',
+            'handlers': ['file', 'console'],
+            'level': 'INFO',
+            'propagate': False,
         },
         'profiles': {
-            'handlers': ['file', 'console', 'sentry'],
+            'handlers': ['file', 'console'],
             'level': 'INFO',
-        }
+            'propagate': False,
+        },
     },
 }
-
-DEBUG_PROPAGATE_EXCEPTIONS = True

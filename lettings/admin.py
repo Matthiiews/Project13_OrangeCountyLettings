@@ -1,3 +1,7 @@
+"""
+Register the Address and Letting models in the Django admin site.
+"""
+
 from django.contrib import admin
 
 from .models import Letting

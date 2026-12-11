@@ -1,3 +1,7 @@
+"""
+Model of the profiles application: Profile, linked to a Django user.
+"""
+
 from django.db import models
 from django.contrib.auth.models import User
 

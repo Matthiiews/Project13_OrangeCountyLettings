@@ -1,5 +1,9 @@
+"""
+Views of the lettings application: lettings list and letting details.
+"""
+
 from django.shortcuts import render
-from django.shortcuts import get_object_or_404
+from django.http import Http404
 from .models import Letting
 
 import logging
@@ -26,11 +30,6 @@ def index(request):
     :return: The HTTP response object containing the rendered template.
     :rtype: HttpResponse
     """
-    logger.debug("lettings-DEBUG")
-    logger.info("lettings-INFO")
-    logger.warning("lettings-WARNING")
-    logger.error("lettings-ERROR")
-    logger.critical("lettings-CRITICAL")
 
     lettings_list = Letting.objects.all()
     context = {'lettings_list': lettings_list}
@@ -66,7 +65,15 @@ def letting(request, letting_id):
     :return: The HTTP response object containing the rendered template.
     :rtype: HttpResponse
     """
-    letting = get_object_or_404(Letting, id=letting_id)
+
+    try:
+        letting = Letting.objects.get(id=letting_id)
+    except Letting.DoesNotExist:
+        logger.warning("Letting %s requested but not found", letting_id)
+        raise Http404("Letting not found")
+
+    logger.info("Letting %s displayed", letting_id)
+
     context = {
         'title': letting.title,
         'address': letting.address,

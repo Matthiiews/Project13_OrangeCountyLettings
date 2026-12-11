@@ -7,3 +7,5 @@ htmlcov
 utils
 logs
 docs/build
+staticfiles/
+.coverage

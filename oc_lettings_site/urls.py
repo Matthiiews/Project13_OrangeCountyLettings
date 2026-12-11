@@ -1,7 +1,12 @@
+"""
+Root URL configuration of the project.
+
+Includes the lettings and profiles applications, the admin site and the Sentry test page,
+and declares the custom 404 and 500 error handlers.
+"""
+
 from django.contrib import admin
 from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
 
 from . import views
 
@@ -9,26 +14,10 @@ handler404 = 'oc_lettings_site.views.page_not_found'
 handler500 = 'oc_lettings_site.views.server_error'
 
 
-def trigger_error(request):
-    division_by_zero = 1 / 0
-    return division_by_zero
-
-
 urlpatterns = [
     path('', views.index, name='index'),
     path('lettings/', include('lettings.urls', namespace='lettings')),
     path('profiles/', include('profiles.urls', namespace='profiles')),
     path('admin/', admin.site.urls),
-    path('sentry-debug/', trigger_error),
+    path('sentry-debug/', views.trigger_error, name='sentry_debug'),
 ]
-
-
-if settings.DEBUG:
-
-    # This allows the error pages to be debugged during developement
-    urlpatterns += static(
-          settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-#     urlpatterns += [
-#         path("404/", views.page_not_found, kwargs={"exception": Exception("Page not Found")}),
-#         path("500/", views.server_error),
-#     ]
