@@ -27,7 +27,12 @@ Avec Docker, il n'est pas nécessaire d'installer Python ni de cloner le dépôt
 
 .. code-block:: shell
 
-   docker run --rm -p 8000:8000 sirmattheo/oc-lettings-site:latest
+   docker run --pull always --rm -p 8000:8000 sirmattheo/oc-lettings-site:latest
+
+Docker télécharge la dernière image publiée sur Docker Hub, puis lance le site
+sur http://localhost:8000. L'option ``--pull always`` force le téléchargement de
+la dernière version, même si une image plus ancienne est déjà sur le poste.
+``Ctrl+C`` arrête le conteneur.   docker run --rm -p 8000:8000 sirmattheo/oc-lettings-site:latest
 
 Docker télécharge la dernière image publiée sur Docker Hub, puis lance le site
 sur http://localhost:8000. ``Ctrl+C`` arrête le conteneur.

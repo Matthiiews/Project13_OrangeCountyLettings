@@ -87,7 +87,7 @@ Lancer l'image en local
 
 .. code-block:: shell
 
-   docker run --rm -p 8000:8000 <identifiant>/oc-lettings-site:latest
+   docker run --pull always --rm -p 8000:8000 <identifiant>/oc-lettings-site:latest
 
 Le site est alors accessible sur http://localhost:8000.
 
