@@ -26,7 +26,7 @@ class Profile(models.Model):
             profile = Profile.objects.create(user=user, favorite_city='New York')
 
     :param user: A one-to-one relationship with the :class:`User` model, linking each profile to a
-    :class:`User` account.
+      :class:`User` account.
     :type user: OneToOneField to :class:`User`
     :param favorite_city: A field for storing the user's favorite city.
     :type favorite_city: CharField, optional

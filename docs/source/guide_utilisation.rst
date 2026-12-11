@@ -2,43 +2,42 @@
 Guide d'utilisation
 ===================
 
-Accès au site
--------------
+Le site est en ligne à l'adresse https://oc-lettings-oxys.onrender.com.
 
-Pour accéder au site après un déploiement réussi, veuillez entrer l'adresse suivante dans votre navigateur:
+Il est hébergé sur l'offre gratuite de Render : après 15 minutes sans visite, il
+se met en veille, et la page suivante peut mettre environ une minute à s'afficher.
 
-- ``http://<adresse-ip-publique-fournie-par-l'hébergeur>:8000``
+Cas d'utilisation 1 : consulter les locations
+---------------------------------------------
 
-  - Exemple : `http://54.159.98.184:8000/ <http://54.159.98.184:8000/>`_
+1. Sur la page d'accueil, cliquez sur **Lettings**.
+2. La liste des locations s'affiche (``/lettings/``).
+3. Cliquez sur une location pour voir son adresse complète
+   (``/lettings/<id>/``, par exemple ``/lettings/1/``).
 
-Attention, les requêtes doivent être faites en **HTTP** et non en HTTPS. Ceci est valable sur l'ensemble du site.
+Cas d'utilisation 2 : consulter les profils
+-------------------------------------------
 
-Accès aux profils utilisateurs (profiles)
------------------------------------------
+1. Sur la page d'accueil, cliquez sur **Profiles**.
+2. La liste des profils s'affiche (``/profiles/``).
+3. Cliquez sur un profil pour voir l'utilisateur et sa ville préférée
+   (``/profiles/<nom_utilisateur>/``, par exemple ``/profiles/HeadlinesGazer/``).
 
-Une fois sur le site, veuillez cliquer sur le bouton ``Profiles``. Cela vous mènera à la liste des profils utilisateurs inscrits sur le site. Veuillez cliquer sur l'un des profils pour accéder à sa page détaillée. Les URLs correspondants sont les suivantes :
+Cas d'utilisation 3 : gérer les données (administrateur)
+--------------------------------------------------------
 
-- ``http://<adresse-ip-publique-fournie-par-l'hébergeur>:8000/profiles/``
+1. Connectez-vous à l'interface d'administration (``/admin/``) avec un compte
+   administrateur.
+2. La section **Lettings** (Addresses, Lettings) et la section **Profiles**
+   permettent d'ajouter, de modifier ou de supprimer des données.
 
-  - Exemple : `http://54.159.98.184:8000/profiles/ 
-    <http://54.159.98.184:8000/profiles/>`_
+En production, la base SQLite fait partie de l'image Docker : les modifications
+faites dans l'administration en ligne sont perdues au déploiement suivant.
 
-- ``http://<adresse-ip-publique-fournie-par-l'hébergeur>:8000/profiles/<nom_d'utilisateur>/``
+Cas d'utilisation 4 : page introuvable ou erreur
+------------------------------------------------
 
-  - Exemple : `http://54.159.98.184:8000/profiles/AirWow/ 
-    <http://54.159.98.184:8000/profiles/AirWow/>`_
-
-Accès aux locations (lettings)
-------------------------------
-
-Veuillez cliquer sur le bouton “Lettings”. Cela vous mènera à la liste des locations enregistrées dans la base de données. Veuillez cliquer sur l'une des locations pour accéder à sa page détaillée. Les URLs correspondants sont les suivantes:
-
-- ``http://<adresse-ip-publique-fournie-par-l'hébergeur>:8000/lettings/``
-
-  - Exemple : `http://54.159.98.184:8000/lettings/ 
-    <http://54.159.98.184:8000/lettings/>`_
-
-- ``http://<adresse-ip-publique-fournie-par-l'hébergeur>:8000/lettings/<id_de_la_location>/``
-
-  - Exemple : `http://54.159.98.184:8000/lettings/2/ 
-    <http://54.159.98.184:8000/lettings/2/>`_
+- Une adresse inconnue, une location ou un profil inexistant affichent la page
+  personnalisée « Error 404 - Page not found ».
+- Une erreur interne affiche la page « Error 500 - Internal Server Error ».
+  L'erreur est enregistrée dans les logs et envoyée à Sentry.

@@ -1,118 +1,136 @@
-## Résumé
+# Orange County Lettings
 
-Site web d'Orange County Lettings
+Site web de l'agence de location Orange County Lettings, développé avec Django.
+
+- Site en production : https://oc-lettings-oxys.onrender.com
+- Documentation complète : https://project13-orangecountylettings.readthedocs.io/
 
 ## Développement local
 
 ### Prérequis
 
-- Compte GitHub avec accès en lecture à ce repository
-- Git CLI
-- SQLite3 CLI
-- Interpréteur Python, version 3.6 ou supérieure
+- Git
+- Python 3.11
 
-Dans le reste de la documentation sur le développement local, il est supposé que la commande `python` de votre OS shell exécute l'interpréteur Python ci-dessus (à moins qu'un environnement virtuel ne soit activé).
+### Installation
 
-### macOS / Linux
+```bash
+git clone https://github.com/Matthiiews/Project13_OrangeCountyLettings.git
+cd Project13_OrangeCountyLettings
+python -m venv .venv
+source .venv/bin/activate      # Windows (PowerShell) : .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env           # puis adaptez les valeurs
+```
 
-#### Cloner le repository
+Variables du fichier `.env` (jamais commité) :
 
-- `cd /path/to/put/project/in`
-- `git clone https://github.com/OpenClassrooms-Student-Center/Python-OC-Lettings-FR.git`
+| Variable | Rôle |
+|---|---|
+| `DJANGO_SECRET_KEY` | Clé secrète de Django |
+| `DEBUG_VALUE` | `True` en développement, `False` en production |
+| `ALLOWED_HOSTS` | Noms d'hôte acceptés, séparés par des virgules |
+| `DJANGO_DATABASE_NAME` | Nom du fichier SQLite, sans l'extension (`oc-lettings-site`) |
+| `DSN_SENTRY` | DSN du projet Sentry (vide : Sentry désactivé) |
 
-#### Créer l'environnement virtuel
+### Lancer le site
 
-- `cd /path/to/Python-OC-Lettings-FR`
-- `python -m venv venv`
-- `apt-get install python3-venv` (Si l'étape précédente comporte des erreurs avec un paquet non trouvé sur Ubuntu)
-- Activer l'environnement `source venv/bin/activate`
-- Confirmer que la commande `python` exécute l'interpréteur Python dans l'environnement virtuel
-`which python`
-- Confirmer que la version de l'interpréteur Python est la version 3.6 ou supérieure `python --version`
-- Confirmer que la commande `pip` exécute l'exécutable pip dans l'environnement virtuel, `which pip`
-- Pour désactiver l'environnement, `deactivate`
+```bash
+python manage.py runserver
+```
 
-#### Exécuter le site
+Le site est accessible sur http://localhost:8000. Pour utiliser l'administration
+(http://localhost:8000/admin), créez votre compte avec `python manage.py createsuperuser`.
 
-- `cd /path/to/Python-OC-Lettings-FR`
-- `source venv/bin/activate`
-- `pip install --requirement requirements.txt`
-- `python manage.py runserver`
-- Aller sur `http://localhost:8000` dans un navigateur.
-- Confirmer que le site fonctionne et qu'il est possible de naviguer (vous devriez voir plusieurs profils et locations).
+### Linting et tests
 
-#### Linting
+```bash
+flake8
+pytest --cov=.
+```
 
-- `cd /path/to/Python-OC-Lettings-FR`
-- `source venv/bin/activate`
-- `flake8`
+`pytest --cov=.` échoue si la couverture des tests est inférieure à 80 %.
 
-#### Tests unitaires
+### Lancer le site avec Docker, en une seule commande
 
-- `cd /path/to/Python-OC-Lettings-FR`
-- `source venv/bin/activate`
-- `pytest`
+```bash
+docker run --rm -p 8000:8000 sirmattheo/oc-lettings-site:latest
+```
 
-#### Base de données
-
-- `cd /path/to/Python-OC-Lettings-FR`
-- Ouvrir une session shell `sqlite3`
-- Se connecter à la base de données `.open oc-lettings-site.sqlite3`
-- Afficher les tables dans la base de données `.tables`
-- Afficher les colonnes dans le tableau des profils, `pragma table_info(Python-OC-Lettings-FR_profile);`
-- Lancer une requête sur la table des profils, `select user_id, favorite_city from
-  Python-OC-Lettings-FR_profile where favorite_city like 'B%';`
-- `.quit` pour quitter
-
-#### Panel d'administration
-
-- Aller sur `http://localhost:8000/admin`
-- Connectez-vous avec l'utilisateur `admin`, mot de passe `Abc1234!`
-
-### Windows
-
-Utilisation de PowerShell, comme ci-dessus sauf :
-
-- Pour activer l'environnement virtuel, `.\venv\Scripts\Activate.ps1`
-- Remplacer `which <my-command>` par `(Get-Command <my-command>).Path`
+Docker télécharge la dernière image publiée sur Docker Hub et lance le site sur
+http://localhost:8000.
 
 ## Déploiement
 
-Le déploiement est le processus qui va s'occuper de mettre le site en production de façon automatisée à chaque commit sur la branche main du repository.
-Lors de chaque commit sur la branche main, les étapes suivantes se réalisent automatiquement à l'aide d'une pipeline CI /CD :
+### Fonctionnement
 
-- Reproduction de l'environnement de développement local.
-- Vérification du formattage du code (Linting).
-- Déclenchement de la suite de tests implantée avec le code.
-- Vérification que la couverture de test est bien supérieure à 80%.
-- Conteneurisation de l'application via Docker. Image générée, pushée sur Docker Hub.
-- Mise en service du site chez l'hébergeur AWS.
+Le déploiement est automatisé par un pipeline GitHub Actions
+(`.github/workflows/django.yml`) en trois jobs :
+
+1. **Linting, tests et couverture** : à chaque push, sur toutes les branches.
+   Le job échoue si flake8 signale une erreur, si un test échoue ou si la
+   couverture est inférieure à 80 %.
+2. **Construction et publication de l'image Docker** : uniquement sur `main`,
+   si le job 1 a réussi. L'image est poussée sur Docker Hub avec deux tags :
+   le SHA du commit et `latest`.
+3. **Déploiement sur Render** : uniquement sur `main`, si le job 2 a réussi.
+   Le pipeline appelle le deploy hook de Render, qui déploie l'image du commit.
+
+Un service Render créé à partir d'une image ne se redéploie jamais tout seul :
+seul ce pipeline met le site à jour.
 
 ### Prérequis
 
-- Compte GitHub avec accès en lecture à ce repository.
-- Compte Docker Hub.
-- Compte Sentry avec un projet déjà configuré.
-- Compte AWS avec possibilité de lancer des instances EC2.
+- Un compte GitHub avec accès au dépôt
+- Un compte Docker Hub
+- Un compte Render
+- Un compte Sentry avec un projet Django
 
-### Configurer le déploiement
+### Configuration
 
-- Sur AWS, créer une instance EC2 sous Amazon Linux. Durant cette étape, il faut bien veiller à créer une paire de clés puis télécharger et stocker le fichier .pem généré dans un endroit sécurisé sur votre disque dur local.
-- Toujours sur AWS, ajouter la règle entrante suivante dans le groupe de sécurité par défaut (launch-wizard-1) de l'EC2 fraîchement créé :
-```Version IP : IPv4 | Type : TCP personnalisé | Protocole : TCP | Plage de ports : 8000 | Source : 0.0.0.0/0```
-- Lancer l'instance EC2.
-- Sur GitHub, ajouter les variables d'environnement (secrets) suivants en allant dans la section ```Settings > Secrets and variables > Actions``` et en cliquant sur ```New repository secret```:
-```
-APP_SECRET_KEY >> Clé secrète de l'application Django.
-DOCKERHUB_USERNAME >> Identifiant du compte Docker Hub.
-DOCKERHUB_PASSWORD >> Mot de passe du compte Docker Hub.
-SENTRY_DSN >> Lien de rattachement DSN à la journalisation Sentry.
-EC2_HOST >> DNS IPv4 public obtenue après lancement de l'instance EC2 (exemple : ec2-35-180-242-249.eu-west-3.compute.amazonaws.com).
-EC2_USERNAME >> ec2-user
-EC2_SECRET_KEY >> Contenu du fichier .pem généré lors de la création de l'instance EC2.
-```
-- Tester le bon déploiement du site après avoir réalisé un commit sur la branche principale du repository.
+**Secrets GitHub** (*Settings > Secrets and variables > Actions > New repository secret*) :
+
+| Secret | Valeur |
+|---|---|
+| `DOCKERHUB_USERNAME` | Identifiant Docker Hub |
+| `DOCKERHUB_TOKEN` | Token d'accès Docker Hub (droits *Read & Write*) |
+| `RENDER_DEPLOY_HOOK_URL` | URL du deploy hook du service Render |
+
+**Variables d'environnement du service Render** (onglet *Environment*) :
+
+| Variable | Valeur |
+|---|---|
+| `DJANGO_SECRET_KEY` | Clé secrète générée pour la production |
+| `DEBUG_VALUE` | `False` |
+| `ALLOWED_HOSTS` | Nom d'hôte du service, par exemple `oc-lettings-oxys.onrender.com` |
+| `DSN_SENTRY` | DSN du projet Sentry |
+
+### Étapes du premier déploiement
+
+1. Construire l'image et la pousser une première fois sur Docker Hub :
+   ```bash
+   docker build -t <identifiant>/oc-lettings-site:latest .
+   docker login
+   docker push <identifiant>/oc-lettings-site:latest
+   ```
+2. Sur Render, créer un *Web Service* à partir de l'image existante
+   `docker.io/<identifiant>/oc-lettings-site:latest`, sur l'offre *Free*,
+   avec les variables d'environnement ci-dessus.
+3. Copier l'URL du deploy hook (*Settings > Deploy Hook*) du service Render.
+4. Créer les trois secrets GitHub.
+5. Pousser un commit sur `main` : le pipeline teste, construit, publie et déploie
+   le site. Le suivi se fait dans l'onglet *Actions* de GitHub, puis dans les
+   onglets *Events* et *Logs* de Render.
 
 ## Documentation
 
-Vous pouvez consulter la documentation du site en vous rendant sur le lien suivant : [https://project13-orangecountylettings.readthedocs.io/](https://project13-orangecountylettings.readthedocs.io/)
+La documentation complète (installation, base de données, interfaces, déploiement)
+est publiée sur Read the Docs :
+https://project13-orangecountylettings.readthedocs.io/
+
+Pour la générer en local :
+
+```bash
+pip install -r docs/requirements.txt
+sphinx-build -b html docs/source docs/build/html
+```

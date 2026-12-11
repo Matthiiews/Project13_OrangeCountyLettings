@@ -1,90 +1,64 @@
-==========================
-Processus de développement
-==========================
+Développement et qualité
+========================
 
-Exécutez le site localement avec Django
----------------------------------------
+Organisation du travail
+-----------------------
 
-  - démarrer l'environnement virtuel [1]_
-  - python manage.py collectstatic
-  - python manage.py runserver
-  - allez à http://localhost:8000 avec votre navigateur
-  - allez sur http://localhost:8000/admin pour accéder au panneau d'administration
-    vous pouvez vous connecter avec l'utilisateur admin et le mot de passe Abc1234 !
-  - allez sur http://localhost:8000/sentry-debug/ pour générer une ZeroDivisionError et vérifier votre compte Sentry
-
-Exécutez le site localement via Docker
---------------------------------------
-
-Créer un compte dockerhub
-- installer docker desktop
-- récupérer l'image docker pour exécuter l'application localement : docker pull slb59/lettings
-- assurez-vous que le serveur local n'est pas en cours d'exécution
-- lancer le serveur : docker compose -f compose/docker-compose.yml up -d
-- le site devrait fonctionner de la même manière avec les mêmes URL, comme si vous utilisiez la procédure locale
-- Pour arrêter le serveur sans supprimer les ressources créées : docker compose stop, et pour l'arrêter en détruisant toutes les      ressources créées : docker compose down
-  
-.. [1]	En définissant la variable DEBUG dans le fichier .env sur true, vous pouvez afficher la barre d'outils de débogage
-
-Contrôle de qualité
--------------------
+- Chaque évolution est développée sur sa propre branche, puis fusionnée dans
+  ``main`` par une Pull Request.
+- Chaque module, classe et fonction a une docstring.
+- Les tests de chaque application sont rangés dans son dossier ``tests/``.
 
 Linting
----------
+-------
 
-- Activer l'environnement virtuel
-- Flake8 est un wrapper autour de ces outils :
+.. code-block:: shell
 
-   - PyFlakes
-   - style de code pycode
-   - Scénario de McCabe de Ned Batchelder
-    
-   .. code-block:: shell
+   flake8
 
-      flake8
+flake8 vérifie le respect de la PEP 8, avec des lignes de 99 caractères au
+maximum. Les migrations sont exclues. La configuration est dans ``setup.cfg``.
 
-isort
------
+Tests et couverture
+-------------------
 
-- isort est un utilitaire/bibliothèque Python permettant de trier les importations par ordre alphabétique et de les séparer automatiquement en sections et par type
-   .. code-block:: shell
-      
-      isort . --check
+.. code-block:: shell
 
-black
------
+   pytest --cov=.
 
-- black est le formateur de code Python sans compromis.
-   .. code-block:: shell
-      
-      black . --check
+Cette commande lance les tests des trois applications et mesure la couverture
+du code. Elle échoue si la couverture est inférieure à 80 % : ce seuil est
+défini par ``fail_under`` dans le fichier ``.coveragerc``.
 
-pylint
-------
+Pour obtenir un rapport détaillé, ligne par ligne :
 
-- pylint est un analyseur de code statique pour Python 2 ou 3.
-   .. code-block:: shell
+.. code-block:: shell
 
-      pylint . --recursive=y > logs/pylint.txt
-  
-   alors vous pouvez vérifier le fichier logs/pylint.txt
+   pytest --cov=. --cov-report=html
 
-Pytest
-------
+puis ouvrez ``htmlcov/index.html`` dans un navigateur.
 
-- Le framework pytest facilite l'écriture de tests unitaires
-   .. code-block:: shell
-      
-      pytest
+Pendant les tests, Sentry est désactivé : aucun événement n'est envoyé.
 
-Vous pouvez vérifier la couverture des tests avec :
-   .. code-block:: shell
+Journalisation
+--------------
 
-      pytest --cov=. --cov-report=html
+- Les logs s'affichent dans la console et sont écrits dans ``logs/django.log``
+  (un fichier par jour, conservé 7 jours).
+- Les logs de niveau ``INFO`` et ``WARNING`` sont joints à Sentry comme contexte
+  (fil d'Ariane) ; les logs ``ERROR`` et ``CRITICAL`` y créent un événement.
+- L'URL ``/sentry-debug/`` déclenche volontairement une erreur, pour vérifier
+  que Sentry la reçoit.
 
-puis vérifiez le résultat dans htmlcov.index.html
+Documentation
+-------------
 
-Vous pouvez également consulter le rapport HTML logs/pytest-report.html avec :
-    .. code-block:: shell
+Pour générer cette documentation en local :
 
-       pytest --html=logs/pytest-report.html
+.. code-block:: shell
+
+   pip install -r docs/requirements.txt
+   sphinx-build -b html docs/source docs/build/html
+
+puis ouvrez ``docs/build/html/index.html``. Read the Docs la régénère à chaque
+push sur ``main``.

@@ -1,12 +1,34 @@
-================
 Démarrage rapide
 ================
 
-- Après avoir réalisé les étapes d'installation, 
-  démarrez le serveur avec ``$ python manage.py runserver``.
+Avec Python
+-----------
 
-- Dans votre navigateur web, rendez vous à l'adresse 
-  suivante `http://localhost:8000 <http://localhost:8000>`_.
+Après l'installation, lancez le serveur de développement :
 
-- Vous devriez être en mesure de naviguer sur le site en local. Plusieurs profils 
-  d'utilisateur et locations sont visibles sur le site.
+.. code-block:: shell
+
+   python manage.py runserver
+
+Ouvrez http://localhost:8000 dans votre navigateur : le site affiche plusieurs
+locations et profils.
+
+Pour accéder à l'interface d'administration (http://localhost:8000/admin),
+créez votre propre compte administrateur :
+
+.. code-block:: shell
+
+   python manage.py createsuperuser
+
+Avec Docker, en une seule commande
+----------------------------------
+
+Avec Docker, il n'est pas nécessaire d'installer Python ni de cloner le dépôt :
+
+.. code-block:: shell
+
+   docker run --rm -p 8000:8000 sirmattheo/oc-lettings-site:latest
+
+Docker télécharge la dernière image publiée sur Docker Hub, puis lance le site
+sur http://localhost:8000. ``Ctrl+C`` arrête le conteneur.
+
