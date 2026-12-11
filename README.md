@@ -54,7 +54,7 @@ pytest --cov=.
 ### Lancer le site avec Docker, en une seule commande
 
 ```bash
-docker run --rm -p 8000:8000 sirmattheo/oc-lettings-site:latest
+docker run --pull always --rm -p 8000:8000 sirmattheo/oc-lettings-site:latest
 ```
 
 Docker télécharge la dernière image publiée sur Docker Hub et lance le site sur

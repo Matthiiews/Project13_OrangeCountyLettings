@@ -9,3 +9,4 @@ logs
 docs/build
 staticfiles/
 .coverage
+.vscode/
